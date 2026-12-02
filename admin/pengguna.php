@@ -7,27 +7,60 @@ $errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
 
+    $action = $_POST['action'] ?? '';
     $id = (int) ($_POST['id'] ?? 0);
-    $nama = trim($_POST['nama'] ?? '');
-    $role = $_POST['role'] ?? 'user';
 
-    if ($id === current_user()['id']) {
-        $errors[] = 'Role akun yang sedang digunakan tidak dapat diubah.';
-    } elseif (!in_array($role, ['admin', 'user'], true) || $nama === '') {
-        $errors[] = 'Data tidak valid.';
-    } else {
+    if ($action === 'generate_reset_code') {
         $statement = $pdo->prepare(
-            'UPDATE users SET nama = ?, role = ? WHERE id = ?'
+            "SELECT id FROM users WHERE id = ? AND role = 'user'"
         );
-        $statement->execute([$nama, $role, $id]);
-        flash('success', 'Data pengguna diperbarui.');
-        redirect('/admin/pengguna.php');
+        $statement->execute([$id]);
+
+        if (!$statement->fetch()) {
+            $errors[] = 'Kode reset hanya dapat dibuat untuk akun user yang valid.';
+        } else {
+            $code = bin2hex(random_bytes(16));
+            $pdo->beginTransaction();
+
+            try {
+                $statement = $pdo->prepare(
+                    'DELETE FROM password_reset_codes WHERE user_id = ?'
+                );
+                $statement->execute([$id]);
+
+                $statement = $pdo->prepare(
+                    'INSERT INTO password_reset_codes (user_id, code_hash, expires_at, created_by)
+                     VALUES (?, ?, ?, ?)'
+                );
+                $statement->execute([
+                    $id,
+                    hash('sha256', $code),
+                    time() + 1800,
+                    current_user()['id'],
+                ]);
+                $pdo->commit();
+            } catch (Throwable $e) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+                throw $e;
+            }
+
+            flash(
+                'success',
+                'Kode reset: ' . $code . '. Kode berlaku 30 menit; berikan hanya kepada user terkait.'
+            );
+            redirect('/admin/pengguna.php');
+        }
+    } else {
+        $errors[] = 'Aksi tidak valid.';
     }
 }
 
 $rows = $pdo->query(
     'SELECT id, nama, email, role, created_at
      FROM users
+     WHERE role = \'user\'
      ORDER BY id DESC'
 )->fetchAll();
 
@@ -37,7 +70,7 @@ page_header('Pengguna');
     <div>
         <span class="eyebrow">PENGATURAN</span>
         <h1>Data Pengguna</h1>
-        <p>Lihat akun dan ubah peran pengguna.</p>
+        <p>Lihat akun dan buat kode reset password user. Nama dan role tidak dapat diubah di sini.</p>
     </div>
 </div>
 
@@ -53,45 +86,35 @@ page_header('Pengguna');
                 <th>Email</th>
                 <th>Role</th>
                 <th>Terdaftar</th>
-                <th>Simpan</th>
+                <th>Kode Reset</th>
             </tr>
         </thead>
         <tbody>
             <?php foreach ($rows as $row): ?>
-                <?php $isCurrentUser = (int) $row['id'] === (int) current_user()['id']; ?>
                 <tr>
-                    <form method="post">
-                        <?= csrf_field() ?>
-                        <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
-                        <td>
-                            <input
-                                class="table-input"
-                                name="nama"
-                                value="<?= e($row['nama']) ?>"
-                                required
-                            >
-                        </td>
-                        <td><?= e($row['email']) ?></td>
-                        <td>
-                            <select name="role" <?= $isCurrentUser ? 'disabled' : '' ?>>
-                                <option value="user" <?= $row['role'] === 'user' ? 'selected' : '' ?>>
-                                    User
-                                </option>
-                                <option value="admin" <?= $row['role'] === 'admin' ? 'selected' : '' ?>>
-                                    Admin
-                                </option>
-                            </select>
-                        </td>
-                        <td><?= e($row['created_at']) ?></td>
-                        <td>
-                            <button
-                                class="btn btn-primary btn-small"
-                                <?= $isCurrentUser ? 'disabled' : '' ?>
-                            >Simpan</button>
-                        </td>
-                    </form>
+                    <td><?= e($row['nama']) ?></td>
+                    <td><?= e($row['email']) ?></td>
+                    <td><?= e(ucfirst($row['role'])) ?></td>
+                    <td><?= e($row['created_at']) ?></td>
+                    <td>
+                        <?php if ($row['role'] === 'user'): ?>
+                            <form method="post">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
+                                <input type="hidden" name="action" value="generate_reset_code">
+                                <button class="btn btn-outline btn-small">Buat Kode</button>
+                            </form>
+                        <?php else: ?>
+                            —
+                        <?php endif; ?>
+                    </td>
                 </tr>
             <?php endforeach; ?>
+            <?php if (!$rows): ?>
+                <tr>
+                    <td colspan="5" class="empty">Belum ada akun user.</td>
+                </tr>
+            <?php endif; ?>
         </tbody>
     </table>
 </div>

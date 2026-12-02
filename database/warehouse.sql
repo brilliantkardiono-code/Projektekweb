@@ -6,6 +6,7 @@ USE warehouse_db;
 
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS transaksi_stok;
+DROP TABLE IF EXISTS password_reset_codes;
 DROP TABLE IF EXISTS detail_permintaan;
 DROP TABLE IF EXISTS permintaan;
 DROP TABLE IF EXISTS stok;
@@ -22,6 +23,18 @@ CREATE TABLE users (
     password VARCHAR(255) NOT NULL,
     role ENUM('admin', 'user') NOT NULL DEFAULT 'user',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE = InnoDB;
+
+CREATE TABLE password_reset_codes (
+    user_id INT PRIMARY KEY,
+    code_hash CHAR(64) NOT NULL,
+    expires_at BIGINT UNSIGNED NOT NULL,
+    created_by INT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_password_reset_user
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_password_reset_admin
+        FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE RESTRICT
 ) ENGINE = InnoDB;
 
 CREATE TABLE kategori (

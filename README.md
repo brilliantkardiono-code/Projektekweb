@@ -5,7 +5,8 @@ Aplikasi inventaris dan distribusi gudang menggunakan PHP Native (PDO), MySQL, H
 ## Fitur
 - Guest: melihat katalog barang, register, login.
 - User: dashboard, melihat katalog dan stok, membuat permintaan barang, melihat riwayat.
-- Admin: dashboard, CRUD barang, kategori, gudang, stok, pengguna; memproses permintaan (approve/reject).
+- User dapat reset password menggunakan kode sekali pakai yang diterbitkan admin.
+- Admin: dashboard, CRUD barang, kategori, gudang, stok, pengguna; menerbitkan kode reset untuk user; memproses permintaan (approve/reject).
 - Persetujuan permintaan dan pengurangan stok dilakukan dalam transaksi database.
 - Password di-hash, query memakai PDO prepared statements, proteksi CSRF, dan role guard.
 
@@ -26,8 +27,11 @@ Aplikasi inventaris dan distribusi gudang menggunakan PHP Native (PDO), MySQL, H
    - Segera login dan ganti password. Setelah berhasil membuat admin, hapus `setup_admin.php` dari folder project.
 7. Register akun biasa melalui halaman Register.
 
+Jika database sudah dibuat sebelum fitur kode reset ditambahkan, jalankan `database/password_reset_codes.sql` pada database `warehouse_db`.
+
 ## Alur penggunaan
 - User mengajukan permintaan dengan memilih barang, gudang, dan jumlah.
+- Jika user lupa password, admin menerbitkan kode dari menu Pengguna. Kode hanya ditampilkan sekali, berlaku 30 menit, dan hanya dapat digunakan sekali.
 - Permintaan masuk dengan status `pending`.
 - Admin membuka menu Permintaan dan memilih Setujui atau Tolak.
 - Saat disetujui, sistem mengecek stok terkini, mengurangi stok, dan mencatat transaksi keluar secara atomik.

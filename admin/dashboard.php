@@ -53,6 +53,7 @@ page_header('Dashboard Admin');
 <div class="quick-links">
     <a href="/admin/barang.php">Kelola Barang →</a>
     <a href="/admin/stok.php">Kelola Stok →</a>
+    <a href="/admin/pengguna.php">Data Pengguna / Kode Reset →</a>
     <a href="/admin/permintaan.php">Proses Permintaan →</a>
 </div>
 

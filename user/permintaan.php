@@ -71,6 +71,7 @@ page_header('Buat Permintaan');
         <h1>Buat Permintaan Barang</h1>
         <p>Permintaan akan diperiksa oleh admin sebelum stok dikeluarkan.</p>
     </div>
+    <a class="btn btn-outline" href="/user/reset_password.php">Reset Password</a>
 </div>
 
 <div class="form-card">

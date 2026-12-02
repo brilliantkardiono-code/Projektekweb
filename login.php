@@ -10,6 +10,7 @@ if (current_user()) {
 }
 
 $error = '';
+$canResetPassword = false;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
@@ -39,7 +40,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         );
     }
 
-    $error = 'Email atau password salah.';
+    $error = $user
+        ? 'Email ini sudah terdaftar, tetapi password yang dimasukkan salah. Jika lupa password, hubungi pengelola sistem untuk bantuan reset.'
+        : 'Email belum terdaftar.';
+    $canResetPassword = $user && $user['role'] === 'user';
 }
 
 page_header('Login');
@@ -51,6 +55,12 @@ page_header('Login');
 
     <?php if ($error): ?>
         <div class="alert alert-error"><?= e($error) ?></div>
+    <?php endif; ?>
+    <?php if ($canResetPassword): ?>
+        <p class="auth-foot">
+            Minta kode reset kepada admin, lalu
+            <a href="/reset_password.php">atur password baru</a>.
+        </p>
     <?php endif; ?>
 
     <form method="post" class="form-stack">
