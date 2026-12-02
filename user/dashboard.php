@@ -29,7 +29,7 @@ page_header('Dashboard User');
 <div class="page-heading">
     <div>
         <span class="eyebrow">AREA PENGGUNA</span>
-        <h1>Halo, <?= e(current_user()['nama']) ?> 👋</h1>
+        <h1>Halo, <?= e(current_user()['nama']) ?></h1>
         <p>Ringkasan aktivitas permintaan barang kamu.</p>
     </div>
     <a class="btn btn-primary" href="/user/permintaan.php">+ Buat Permintaan</a>
