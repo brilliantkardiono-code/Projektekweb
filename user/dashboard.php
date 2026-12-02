@@ -6,9 +6,32 @@ $stmt=$pdo->prepare("SELECT COUNT(*) FROM permintaan WHERE user_id=? AND status=
 $stmt=$pdo->prepare("SELECT id,tanggal,status FROM permintaan WHERE user_id=? ORDER BY id DESC LIMIT 5"); $stmt->execute([$uid]); $recent=$stmt->fetchAll();
 page_header('Dashboard User');
 ?>
-<div class="page-heading"><div><span class="eyebrow">AREA PENGGUNA</span><h1>Halo, <?= e(current_user()['nama']) ?> 👋</h1><p>Ringkasan aktivitas permintaan barang kamu.</p></div><a class="btn btn-primary" href="/user/permintaan.php">+ Buat Permintaan</a></div>
-<div class="stats-grid"><div class="stat-card"><span>Total Permintaan</span><strong><?= $total ?></strong><small>Seluruh permintaan kamu</small></div><div class="stat-card"><span>Menunggu</span><strong><?= $pending ?></strong><small>Belum diproses admin</small></div></div>
-<div class="section-heading"><h2>Permintaan Terbaru</h2><a href="/user/riwayat.php">Lihat semua →</a></div>
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">AREA PENGGUNA</span>
+        <h1>Halo,
+            <?= e(current_user()['nama']) ?>
+            👋</h1>
+        <p>Ringkasan aktivitas permintaan barang kamu.</p>
+    </div>
+    <a class="btn btn-primary" href="/user/permintaan.php">+ Buat Permintaan</a>
+</div>
+<div class="stats-grid">
+    <div class="stat-card">
+        <span>Total Permintaan</span>
+        <strong><?= $total ?></strong>
+        <small>Seluruh permintaan kamu</small>
+    </div>
+    <div class="stat-card">
+        <span>Menunggu</span>
+        <strong><?= $pending ?></strong>
+        <small>Belum diproses admin</small>
+    </div>
+</div>
+<div class="section-heading">
+    <h2>Permintaan Terbaru</h2>
+    <a href="/user/riwayat.php">Lihat semua →</a>
+</div>
 <?php render_request_table($recent); page_footer(); ?>
 <?php
 function render_request_table(array $rows): void {
